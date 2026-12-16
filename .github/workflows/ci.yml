@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Testes
+        run: |
+          chmod +x bin/ara859
+          ./bin/ara859 --version
+          node --test tests/*.test.ts
+      - name: Demonstração determinística
+        run: ./bin/ara859 demo
+      - name: Gráfico determinístico
+        run: |
+          ./bin/ara859 grafico > /tmp/ara859-grafico.svg
+          diff assets/grafico.svg /tmp/ara859-grafico.svg
+      - name: Calcular e dieline do exemplo
+        run: |
+          ./bin/ara859 calcular exemplo/caixa-demo.json
+          ./bin/ara859 dieline exemplo/caixa-demo.json > /dev/null
